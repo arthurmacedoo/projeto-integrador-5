@@ -10,6 +10,20 @@ Funciona direto no navegador do celular ou do computador — sem precisar instal
 
 ---
 
+## 👥 Equipe
+
+Projeto Extensionista Integrador V — Engenharia de Software, 5º semestre.
+
+| | |
+| :--- | :--- |
+| **Professor orientador** | Ed Wilson |
+| **Integrantes** | Arthur Macedo · Clara Freitas · Guilherme Neves · Natália Terra |
+| **Público-alvo** | Moradores da Baixada Cuiabana (Cuiabá - MT e região), de qualquer faixa etária |
+
+> O projeto começou com o nome **FinEdu** e foi renomeado para **TchôEduca**. Alguns arquivos antigos (como `docs/FinEdu.pdf`) ainda usam o nome anterior.
+
+---
+
 ## ✨ Principais Recursos
 
 - **Roleplay Educativo:** 8 lições baseadas em situações reais do dia a dia, com decisões interativas, consequências imediatas e *Dica do Guardião*.
@@ -48,6 +62,44 @@ Funciona direto no navegador do celular ou do computador — sem precisar instal
    npm run web        # abrir no navegador
    npm run typecheck  # validar tipos TypeScript
    ```
+4. (Opcional) Popule o Firestore com os níveis, a trilha e as 8 lições:
+   ```bash
+   node --env-file=.env scripts/seed.mjs
+   ```
+   O script usa o SDK cliente do Firebase, então as regras do Firestore precisam permitir escrita em `trails` e `config` enquanto ele roda (veja `firestore.rules`).
+
+### Publicar no GitHub Pages
+
+```bash
+npm run build:gh-pages   # só gera a pasta dist/
+npm run deploy:gh-pages  # gera e publica na branch gh-pages
+```
+
+---
+
+## 🗂️ Estrutura do projeto
+
+```
+app/            Telas e rotas (Expo Router): login, cadastro, onboarding, trilhas, lição, perfil, acessibilidade
+components/     Slides da lição (narrativa, decisão, consequência, XP), modal de nível, acessibilidade
+constants/      Tema acessível, níveis de XP, avatares e conteúdo local das lições (fallback offline)
+hooks/          useSpeech — leitura em voz alta (Expo Speech / Web Speech API)
+services/       Firebase: autenticação, trilhas/lições e progresso do usuário
+store/          Estado global com Zustand (usuário e preferências de acessibilidade)
+types/          Tipos TypeScript compartilhados
+scripts/        Seed do Firestore e deploy no GitHub Pages
+docs/           PRD e arquitetura técnica
+```
+
+A lógica de negócio (cálculo de XP, subida de nível, progresso) fica na store e nos services; as telas só exibem o estado.
+
+---
+
+## 🔒 Segurança
+
+As regras do Cloud Firestore estão versionadas em [`firestore.rules`](./firestore.rules): cada usuário só lê e escreve o próprio documento (`users/{uid}`) e o próprio progresso; trilhas, lições e níveis são somente leitura para usuários autenticados.
+
+As credenciais do Firebase ficam no `.env` (fora do Git). As chaves `EXPO_PUBLIC_*` vão para o app publicado, como é normal no Firebase Web — quem protege os dados são as regras do Firestore, não o sigilo da chave.
 
 ---
 
@@ -55,3 +107,10 @@ Funciona direto no navegador do celular ou do computador — sem precisar instal
 
 - [Documento de Requisitos de Produto (PRD)](./docs/PRD.md)
 - [Arquitetura Técnica](./docs/ARQUITETURA.md)
+- [Regras de segurança do Firestore](./firestore.rules)
+
+---
+
+## 📜 Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](./LICENSE).
